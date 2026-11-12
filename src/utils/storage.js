@@ -1,4 +1,4 @@
-import { DEFAULT_USER_ID, HOUSEHOLD } from '../constants/users';
+import { DEFAULT_USER_ID, HOUSEHOLD, RECORD_START } from '../constants/users';
 import { getHouseholdId } from '../config/households';
 
 // 여러 가계부가 같은 사이트 도메인을 쓰므로, 우리 집(home) 외에는 저장 키를 따로 둔다
@@ -21,7 +21,9 @@ export const loadLocalTransactions = () => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.map(normalize) : [];
+    if (!Array.isArray(parsed)) return [];
+    // 기록 시작 달 이전 내역은 옮기지 않는다
+    return parsed.map(normalize).filter((t) => !RECORD_START || (t.date ?? '') >= RECORD_START);
   } catch {
     return [];
   }

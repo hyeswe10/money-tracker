@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as txApi from '../api/transactions';
 import * as ruleApi from '../api/recurring';
+import { RECORD_START } from '../constants/users';
 import { getTodayKey } from '../utils/calendar';
 import { buildInstallmentRows } from '../utils/installment';
 import { findMissingRecurring } from '../utils/recurring';
@@ -59,7 +60,7 @@ export const useLedgerData = (userKey) => {
     if (!ready) return undefined;
     const timer = setTimeout(() => {
       const currentMonthKey = getTodayKey().slice(0, 7);
-      const missing = findMissingRecurring(rules, rows, currentMonthKey);
+      const missing = findMissingRecurring(rules, rows, currentMonthKey, RECORD_START);
       if (missing.length === 0) return;
       // 같은 목록으로 여러 번 요청하지 않도록 (실패 시 무한 재시도 방지)
       const signature = missing.map((m) => `${m.recurringId}|${m.recurringMonth}`).join(',');
@@ -83,7 +84,11 @@ export const useLedgerData = (userKey) => {
     }
   };
 
-  const transactions = useMemo(() => rows.filter((t) => !t.skipped), [rows]);
+  // 화면에 쓰는 내역: 건너뜀 제외, 기록 시작 달 이전 내역은 DB에 남겨 두되 앱에서는 숨긴다
+  const transactions = useMemo(
+    () => rows.filter((t) => !t.skipped && (!RECORD_START || t.date >= RECORD_START)),
+    [rows],
+  );
 
   const addTransaction = (data) => run(async () => upsertRow(await txApi.insertTransaction(data)));
 

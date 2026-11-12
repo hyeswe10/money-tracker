@@ -45,7 +45,13 @@ const CategoryRows = ({ label, rows, upIsBad }) => (
 );
 
 const AverageSummary = ({ year, months, viewLabel, average, current }) => {
-  const range = `${monthLabel(months[0], year)} ~ ${monthLabel(months[months.length - 1], year)}`;
+  // 기록 시작 달부터만 평균을 내므로 3개월이 안 될 수도, 아예 없을 수도 있다
+  const range =
+    months.length === 0
+      ? ''
+      : months.length === 1
+        ? monthLabel(months[0], year)
+        : `${monthLabel(months[0], year)} ~ ${monthLabel(months[months.length - 1], year)}`;
   const expenseRows = toRows(average.byCategory, current.byCategory);
   const savingRows = toRows(average.savingByCategory, current.savingByCategory);
 
@@ -60,12 +66,16 @@ const AverageSummary = ({ year, months, viewLabel, average, current }) => {
       <h2 className="summary-card__title">
         최근 3개월 평균 <span className="summary-card__scope">{viewLabel}</span>
       </h2>
-      <p className="avg-summary__range">
-        {range} 월평균
-        {average.monthCount > 0 && average.monthCount < months.length && ` · 내역이 있는 ${average.monthCount}개월 기준`}
-      </p>
+      {months.length > 0 && (
+        <p className="avg-summary__range">
+          {range} 월평균
+          {average.monthCount > 0 && average.monthCount < months.length && ` · 내역이 있는 ${average.monthCount}개월 기준`}
+        </p>
+      )}
 
-      {average.monthCount === 0 ? (
+      {months.length === 0 ? (
+        <p className="summary-card__empty">기록을 시작한 달이라 아직 평균이 없습니다. 다음 달부터 보여요.</p>
+      ) : average.monthCount === 0 ? (
         <p className="summary-card__empty">{range}에 기록된 내역이 없어 평균을 낼 수 없습니다.</p>
       ) : (
         <>

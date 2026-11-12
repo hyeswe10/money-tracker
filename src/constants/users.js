@@ -4,6 +4,9 @@ export const HOUSEHOLD = getHousehold(import.meta.env.MODE);
 
 export const USERS = HOUSEHOLD.users;
 
+// 기록을 시작한 달 'YYYY-MM' (없으면 null = 제한 없음)
+export const RECORD_START = HOUSEHOLD.recordStart ?? null;
+
 // 혼자 쓰는 가계부면 작성자 선택·사람별 표·보기 필터를 숨긴다
 export const IS_SINGLE_USER = USERS.length === 1;
 

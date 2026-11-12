@@ -16,7 +16,7 @@ import NotesCard from './components/Planner/NotesCard';
 import { useHashRoute } from './hooks/useHashRoute';
 import { usePlannerData } from './hooks/usePlannerData';
 import { DEFAULT_PAGE, HAS_SHOPPING, resolvePage } from './constants/pages';
-import { ALL_USERS, DEFAULT_USER_ID, IS_SINGLE_USER, USERS, getUser } from './constants/users';
+import { ALL_USERS, DEFAULT_USER_ID, IS_SINGLE_USER, RECORD_START, USERS, getUser } from './constants/users';
 import { addMonth, getDaysInMonth, getPreviousMonths, getTodayKey, toDateKey, toMonthKey } from './utils/calendar';
 import { buildPlannedRows } from './utils/recurring';
 import { averageOverMonths, cumulativeSaving, filterByUser, summarizeByUser, summarizeMonth } from './utils/summary';
@@ -162,11 +162,15 @@ const Ledger = ({ session, memberId, onSignOut }) => {
 
   const monthly = useMemo(() => summarizeMonth(visible, monthKey), [visible, monthKey]);
   const prevMonthly = useMemo(() => summarizeMonth(visible, prevMonthKey), [visible, prevMonthKey]);
-  // 보고 있는 달 직전 3개월 평균 (진행 중인 이번 달은 제외)
-  const avgMonths = getPreviousMonths(year, month, 3);
+  // 보고 있는 달 직전 3개월 평균 (진행 중인 이번 달은 제외). 기록 시작 달 이전은 빼고 계산
+  const avgMonths = useMemo(
+    () =>
+      getPreviousMonths(year, month, 3).filter((m) => !RECORD_START || toMonthKey(m.year, m.month) >= RECORD_START),
+    [year, month],
+  );
   const average = useMemo(
-    () => averageOverMonths(visible, getPreviousMonths(year, month, 3).map((m) => toMonthKey(m.year, m.month))),
-    [visible, year, month],
+    () => averageOverMonths(visible, avgMonths.map((m) => toMonthKey(m.year, m.month))),
+    [visible, avgMonths],
   );
   const savingTotal = useMemo(() => cumulativeSaving(visible, monthKey), [visible, monthKey]);
   // 사람별 표는 필터와 상관없이 항상 두 사람 모두 보여준다

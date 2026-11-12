@@ -68,10 +68,11 @@ const toEntry = (rule, monthKey) => ({
 });
 
 // 시작 월 ~ 이번 달 중 아직 생성되지 않은 (규칙, 월) 목록. allRows는 건너뜀 처리된 내역까지 포함해야 함
-export const findMissingRecurring = (rules, allRows, currentMonthKey) => {
+// floorKey: 이 달 이전은 만들지 않음 (기록 시작 달)
+export const findMissingRecurring = (rules, allRows, currentMonthKey, floorKey = null) => {
   const existing = new Set(allRows.filter((t) => t.recurringId).map((t) => `${t.recurringId}|${t.recurringMonth}`));
   return rules.flatMap((rule) =>
-    monthRange(rule.startMonth, currentMonthKey)
+    monthRange(floorKey && floorKey > rule.startMonth ? floorKey : rule.startMonth, currentMonthKey)
       .filter((key) => occursIn(rule, key) && !existing.has(`${rule.id}|${key}`))
       .map((key) => toEntry(rule, key)),
   );

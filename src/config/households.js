@@ -17,6 +17,7 @@ export const HOUSEHOLDS = {
     planner: 'shopping',
     path: '', // 사이트 주소 /money-tracker/
     importLegacyLocal: true, // Supabase 전환 전 브라우저에 저장된 내역 옮기기
+    recordStart: '2026-10', // 기록을 시작한 달. 이전 내역은 DB에 남기고 앱 전체(달력·합계·평균·저축·쿠페이)에서 숨김
     users: [
       { id: 'jungwoo', name: '정우', color: '#5b8fe0', avatar: true },
       { id: 'kyeju', name: '계주', color: '#e57ba3', avatar: true },
@@ -35,6 +36,7 @@ export const HOUSEHOLDS = {
     planner: 'notes',
     path: 'mom/', // 사이트 주소 /money-tracker/mom/
     importLegacyLocal: false,
+    recordStart: null,
     users: [{ id: 'mom', name: '엄마', color: '#8a72d6' }],
   },
 };
