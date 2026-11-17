@@ -139,13 +139,16 @@ export const useLedgerData = (userKey) => {
     });
 
   // 규칙 삭제: 아직 날짜가 안 된 내역은 함께 삭제, 지난 내역은 일반 내역으로 남김
+  // withPast면 지난 내역까지 모두 삭제 (잘못·중복 등록한 경우)
   // 화면에서 규칙을 먼저 빼야 지워진 달을 '빠진 달'로 보고 다시 만들지 않는다
-  const deleteRule = (id) => {
+  const deleteRule = (id, { withPast = false } = {}) => {
     const rule = rules.find((r) => r.id === id);
     removeRule(id);
     return run(async () => {
       try {
-        const removedIds = await txApi.deleteUpcomingByRule(id, getTodayKey());
+        const removedIds = withPast
+          ? await txApi.deleteAllByRule(id)
+          : await txApi.deleteUpcomingByRule(id, getTodayKey());
         removedIds.forEach(removeRow);
         await ruleApi.deleteRule(id);
         setRows((prev) => prev.map((t) => (t.recurringId === id ? { ...t, recurringId: null } : t)));

@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { TYPE_LABELS } from '../../constants/categories';
 import { getTodayKey } from '../../utils/calendar';
 import { formatAmount } from '../../utils/format';
 import { scheduleLabel } from '../../utils/recurring';
 import CategoryIcon from '../CategoryIcon/CategoryIcon';
 import UserBadge from '../UserBadge/UserBadge';
+import RuleDeleteChoice from './RuleDeleteChoice';
 import TransactionForm from '../DayPanel/TransactionForm';
 import '../DayPanel/DayPanel.scss';
 import '../Summary/Summary.scss';
@@ -20,6 +21,7 @@ const startLabel = (monthKey) => {
 // 통신비·보험료·구독료처럼 매달(또는 매년) 같은 날 나가는 항목 관리
 const RecurringPanel = ({ rules, viewLabel, defaultUser, onAdd, onUpdate, onDelete }) => {
   const [mode, setMode] = useState(null); // null | 'new' | 수정 중인 규칙 id
+  const [deletingId, setDeletingId] = useState(null); // 삭제 방법을 고르는 중인 규칙 id
   const editing = rules.find((r) => r.id === mode);
   const todayKey = getTodayKey();
 
@@ -37,13 +39,9 @@ const RecurringPanel = ({ rules, viewLabel, defaultUser, onAdd, onUpdate, onDele
     setMode(null);
   };
 
-  const handleDelete = (rule) => {
-    const name = rule.memo || rule.category;
-    const ok = window.confirm(
-      `'${name}' 고정 항목을 삭제할까요?\n지난 내역은 그대로 남고, 아직 날짜가 안 된 내역만 함께 삭제됩니다.`,
-    );
-    if (!ok) return;
-    onDelete(rule.id);
+  const handleDelete = (rule, options) => {
+    onDelete(rule.id, options);
+    setDeletingId(null);
     if (mode === rule.id) setMode(null);
   };
 
@@ -86,34 +84,43 @@ const RecurringPanel = ({ rules, viewLabel, defaultUser, onAdd, onUpdate, onDele
       {rules.length > 0 && (
         <ul className="day-panel__list recurring__list">
           {rules.map((rule) => (
-            <li key={rule.id} className={`tx-item${mode === rule.id ? ' is-editing' : ''}`}>
-              <span className="tx-item__icon">
-                <CategoryIcon category={rule.category} memo={rule.memo} />
-              </span>
-              <div className="tx-item__info">
-                <span className="tx-item__title">{rule.memo || rule.category}</span>
-                <span className="tx-item__meta">
-                  <UserBadge userId={rule.user} />
-                  {rule.isSubscription && <span className="tx-item__tag tx-item__tag--sub">구독</span>}
-                  {rule.frequency === 'yearly' && <span className="tx-item__tag">연</span>}
-                  <span>
-                    {scheduleLabel(rule)} · {rule.category} · {startLabel(rule.startMonth)}
-                  </span>
+            <Fragment key={rule.id}>
+              <li className={`tx-item${mode === rule.id ? ' is-editing' : ''}`}>
+                <span className="tx-item__icon">
+                  <CategoryIcon category={rule.category} memo={rule.memo} />
                 </span>
-              </div>
-              <span className={`tx-item__amount ${rule.type}`}>
-                {SIGNS[rule.type]}
-                {formatAmount(rule.amount)}
-              </span>
-              <div className="tx-item__actions">
-                <button type="button" onClick={() => setMode(rule.id)}>
-                  수정
-                </button>
-                <button type="button" className="is-danger" onClick={() => handleDelete(rule)}>
-                  삭제
-                </button>
-              </div>
-            </li>
+                <div className="tx-item__info">
+                  <span className="tx-item__title">{rule.memo || rule.category}</span>
+                  <span className="tx-item__meta">
+                    <UserBadge userId={rule.user} />
+                    {rule.isSubscription && <span className="tx-item__tag tx-item__tag--sub">구독</span>}
+                    {rule.frequency === 'yearly' && <span className="tx-item__tag">연</span>}
+                    <span>
+                      {scheduleLabel(rule)} · {rule.category} · {startLabel(rule.startMonth)}
+                    </span>
+                  </span>
+                </div>
+                <span className={`tx-item__amount ${rule.type}`}>
+                  {SIGNS[rule.type]}
+                  {formatAmount(rule.amount)}
+                </span>
+                <div className="tx-item__actions">
+                  <button type="button" onClick={() => setMode(rule.id)}>
+                    수정
+                  </button>
+                  <button type="button" className="is-danger" onClick={() => setDeletingId(rule.id)}>
+                    삭제
+                  </button>
+                </div>
+              </li>
+              {deletingId === rule.id && (
+                <RuleDeleteChoice
+                  name={rule.memo || rule.category}
+                  onChoose={(options) => handleDelete(rule, options)}
+                  onCancel={() => setDeletingId(null)}
+                />
+              )}
+            </Fragment>
           ))}
         </ul>
       )}

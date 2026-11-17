@@ -169,3 +169,10 @@ export const deleteUpcomingByRule = async (ruleId, todayKey) => {
   if (error) throw error;
   return rows.map((r) => r.id);
 };
+
+// 잘못·중복 등록한 규칙을 지울 때: 지난 내역(건너뜀 포함)까지 이 규칙에서 생긴 내역을 모두 지운다
+export const deleteAllByRule = async (ruleId) => {
+  const { data: rows, error } = await supabase.from(TABLE).delete().eq('recurring_id', ruleId).select('id');
+  if (error) throw error;
+  return rows.map((r) => r.id);
+};

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { IS_SINGLE_USER, USERS } from '../../constants/users';
 import { getTodayKey } from '../../utils/calendar';
 import { formatAmount } from '../../utils/format';
@@ -6,6 +6,7 @@ import { annualAmount, monthlyEquivalent, nextPaymentDate, scheduleLabel } from 
 import CategoryIcon from '../CategoryIcon/CategoryIcon';
 import UserBadge from '../UserBadge/UserBadge';
 import TransactionForm from '../DayPanel/TransactionForm';
+import RuleDeleteChoice from '../Recurring/RuleDeleteChoice';
 import '../DayPanel/DayPanel.scss';
 import '../Summary/Summary.scss';
 import '../Recurring/RecurringPanel.scss';
@@ -23,6 +24,7 @@ const dDay = (dateKey, todayKey) => {
 // 정기구독만 모아 보기: 넷플릭스·티빙·쿠팡 와우 등. 고정 항목 중 '정기구독'으로 체크된 것
 const SubscriptionsPage = ({ rules, viewLabel, defaultUser, onAdd, onUpdate, onDelete }) => {
   const [mode, setMode] = useState(null); // null | 'new' | 수정 중인 규칙 id
+  const [deletingId, setDeletingId] = useState(null); // 삭제 방법을 고르는 중인 구독 id
   const todayKey = getTodayKey();
   const subs = rules
     .filter((r) => r.isSubscription)
@@ -43,12 +45,9 @@ const SubscriptionsPage = ({ rules, viewLabel, defaultUser, onAdd, onUpdate, onD
     setMode(null);
   };
 
-  const handleDelete = (rule) => {
-    const ok = window.confirm(
-      `'${rule.memo || rule.category}' 구독을 삭제할까요?\n지난 결제 내역은 남고, 아직 날짜가 안 된 결제만 함께 삭제됩니다.`,
-    );
-    if (!ok) return;
-    onDelete(rule.id);
+  const handleDelete = (rule, options) => {
+    onDelete(rule.id, options);
+    setDeletingId(null);
     if (mode === rule.id) setMode(null);
   };
 
@@ -126,41 +125,50 @@ const SubscriptionsPage = ({ rules, viewLabel, defaultUser, onAdd, onUpdate, onD
         ) : (
           <ul className="day-panel__list subs__list">
             {subs.map((rule) => (
-              <li key={rule.id} className={`tx-item${mode === rule.id ? ' is-editing' : ''}`}>
-                <span className="tx-item__icon">
-                  <CategoryIcon category={rule.category} memo={rule.memo} />
-                </span>
-                <div className="tx-item__info">
-                  <span className="tx-item__title">{rule.memo || rule.category}</span>
-                  <span className="tx-item__meta">
-                    <UserBadge userId={rule.user} />
-                    {rule.frequency === 'yearly' && <span className="tx-item__tag">연</span>}
-                    <span>
-                      {scheduleLabel(rule)}
-                      {rule.next && (
-                        <>
-                          {' · '}
-                          다음 결제 {dateLabel(rule.next)} <strong className="subs__dday">{dDay(rule.next, todayKey)}</strong>
-                        </>
-                      )}
-                    </span>
+              <Fragment key={rule.id}>
+                <li className={`tx-item${mode === rule.id ? ' is-editing' : ''}`}>
+                  <span className="tx-item__icon">
+                    <CategoryIcon category={rule.category} memo={rule.memo} />
                   </span>
-                </div>
-                <span className={`tx-item__amount ${rule.type}`}>
-                  {formatAmount(rule.amount)}
-                  {rule.frequency === 'yearly' && (
-                    <small className="subs__monthly">월 {formatAmount(monthlyEquivalent(rule))}</small>
-                  )}
-                </span>
-                <div className="tx-item__actions">
-                  <button type="button" onClick={() => setMode(rule.id)}>
-                    수정
-                  </button>
-                  <button type="button" className="is-danger" onClick={() => handleDelete(rule)}>
-                    삭제
-                  </button>
-                </div>
-              </li>
+                  <div className="tx-item__info">
+                    <span className="tx-item__title">{rule.memo || rule.category}</span>
+                    <span className="tx-item__meta">
+                      <UserBadge userId={rule.user} />
+                      {rule.frequency === 'yearly' && <span className="tx-item__tag">연</span>}
+                      <span>
+                        {scheduleLabel(rule)}
+                        {rule.next && (
+                          <>
+                            {' · '}
+                            다음 결제 {dateLabel(rule.next)} <strong className="subs__dday">{dDay(rule.next, todayKey)}</strong>
+                          </>
+                        )}
+                      </span>
+                    </span>
+                  </div>
+                  <span className={`tx-item__amount ${rule.type}`}>
+                    {formatAmount(rule.amount)}
+                    {rule.frequency === 'yearly' && (
+                      <small className="subs__monthly">월 {formatAmount(monthlyEquivalent(rule))}</small>
+                    )}
+                  </span>
+                  <div className="tx-item__actions">
+                    <button type="button" onClick={() => setMode(rule.id)}>
+                      수정
+                    </button>
+                    <button type="button" className="is-danger" onClick={() => setDeletingId(rule.id)}>
+                      삭제
+                    </button>
+                  </div>
+                </li>
+                {deletingId === rule.id && (
+                  <RuleDeleteChoice
+                    name={rule.memo || rule.category}
+                    onChoose={(options) => handleDelete(rule, options)}
+                    onCancel={() => setDeletingId(null)}
+                  />
+                )}
+              </Fragment>
             ))}
           </ul>
         )}
