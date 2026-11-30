@@ -19,8 +19,9 @@ export const HOUSEHOLDS = {
     importLegacyLocal: true, // Supabase 전환 전 브라우저에 저장된 내역 옮기기
     recordStart: '2026-10', // 기록을 시작한 달. 이전 내역은 DB에 남기고 앱 전체(달력·합계·평균·저축·쿠페이)에서 숨김
     users: [
-      { id: 'jungwoo', name: '정우', color: '#5b8fe0', avatar: true },
-      { id: 'kyeju', name: '계주', color: '#e57ba3', avatar: true },
+      // payday: 월급날 (주말·공휴일이면 바로 전 근무일). 있으면 통계 탭에서 그 사람을 골랐을 때 월급 주기 통계를 보여준다
+      { id: 'jungwoo', name: '정우', color: '#5b8fe0', avatar: true, payday: 14 },
+      { id: 'kyeju', name: '계주', color: '#e57ba3', avatar: true, payday: 25 },
       { id: 'shared', name: '공용', color: '#2fa9b8' }, // 두 사람이 같이 쓰는 돈 (로그인 계정 아님)
     ],
   },

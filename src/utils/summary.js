@@ -37,6 +37,12 @@ export const summarizeMonth = (transactions, monthKey) => {
   };
 };
 
+// start ~ end 날짜(양끝 포함) 합계와 카테고리별 지출 (월급 주기 통계)
+export const summarizeRange = (transactions, start, end) => {
+  const inRange = transactions.filter((t) => t.date >= start && t.date <= end);
+  return { ...totalsByType(inRange), categories: groupByCategory(inRange.filter((t) => t.type === 'expense')).sorted };
+};
+
 // 사람별 합계 + 최종합산
 export const summarizeByUser = (transactions, monthKey) => {
   const inMonth = transactions.filter((t) => t.date.startsWith(monthKey));

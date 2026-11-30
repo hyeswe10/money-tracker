@@ -7,6 +7,7 @@ import MonthlySummary from './components/Summary/MonthlySummary';
 import CategorySummary from './components/Summary/CategorySummary';
 import SavingsSummary from './components/Summary/SavingsSummary';
 import AverageSummary from './components/Summary/AverageSummary';
+import PaycycleSummary from './components/Summary/PaycycleSummary';
 import { useLedgerData } from './hooks/useLedgerData';
 import RecurringPanel from './components/Recurring/RecurringPanel';
 import SubscriptionsPage from './components/Subscriptions/SubscriptionsPage';
@@ -176,6 +177,9 @@ const Ledger = ({ session, memberId, onSignOut }) => {
   // 사람별 표는 필터와 상관없이 항상 두 사람 모두 보여준다
   const userSummary = useMemo(() => summarizeByUser(transactions, monthKey), [transactions, monthKey]);
 
+  // 통계 탭에서 월급날이 있는 사람을 고르면 월급 주기 통계를 따로 보여준다
+  const paycycleUser = userFilter !== ALL_USERS && getUser(userFilter).payday ? getUser(userFilter) : null;
+
   const visibleItems = useMemo(() => filterByUser(planner.items, userFilter, ALL_USERS), [planner.items, userFilter]);
 
   // 살 것 '샀어요': 오늘 지출로 기록한 뒤 체크 (미정이던 것은 이번 달로)
@@ -292,6 +296,16 @@ const Ledger = ({ session, memberId, onSignOut }) => {
       {page === 'stats' && (
         <main className="app__main app__main--even">
           <div className="app__col">
+            {paycycleUser && (
+              <PaycycleSummary
+                key={`${paycycleUser.id}-${monthKey}`}
+                user={paycycleUser}
+                transactions={visible}
+                anchor={{ year, month, isCurrent: monthKey === todayMonthKey }}
+                todayKey={getTodayKey()}
+                recordStart={RECORD_START}
+              />
+            )}
             <MonthlySummary
               month={month}
               prevMonth={prev.month}

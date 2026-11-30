@@ -578,3 +578,102 @@
     font-size: 12px;
   }
 }
+
+// 월급 주기 (개인 통계)
+.paycycle {
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $space-sm;
+  }
+
+  &__nav {
+    display: flex;
+    gap: $space-xs;
+
+    button {
+      width: 30px;
+      height: 30px;
+      border: 1px solid $color-border;
+      border-radius: 999px;
+      background: $color-surface;
+      color: $color-text-soft;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+    }
+  }
+
+  &__range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: -8px 0 $space-sm;
+    font-size: 12px;
+    color: $color-muted;
+  }
+
+  &__badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: $color-primary-soft;
+    color: $color-primary;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  &__progress {
+    height: 6px;
+    margin-bottom: $space-md;
+    border-radius: 999px;
+    background: $color-subtle;
+    overflow: hidden;
+
+    span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: $color-fill;
+    }
+  }
+
+  &__facts {
+    display: grid;
+    gap: 6px;
+    margin: $space-md 0 0;
+    padding: 12px 14px;
+    border-radius: $radius;
+    background: $color-subtle;
+
+    div {
+      display: flex;
+      justify-content: space-between;
+      gap: $space-sm;
+      font-size: 13px;
+    }
+
+    dt {
+      color: $color-muted;
+    }
+
+    dd {
+      margin: 0;
+      font-weight: 700;
+
+      &.is-up {
+        color: $color-expense;
+      }
+
+      &.is-down {
+        color: $color-income;
+      }
+    }
+  }
+}
