@@ -4,7 +4,7 @@ import * as ruleApi from '../api/recurring';
 import { RECORD_START } from '../constants/users';
 import { getTodayKey } from '../utils/calendar';
 import { buildInstallmentRows } from '../utils/installment';
-import { findMissingRecurring } from '../utils/recurring';
+import { findMissingRecurring, ruleDateFor } from '../utils/recurring';
 
 const GENERATE_DELAY_MS = 1500;
 
@@ -130,12 +130,24 @@ export const useLedgerData = (userKey) => {
   const addRule = (data) => run(async () => upsertRule(await ruleApi.insertRule(data)));
 
   // 규칙 수정은 앞으로 생성될 내역 + 아직 날짜가 안 된 내역에 반영 (지난 내역은 그대로)
+  // 단, '주말·공휴일이면 앞당기기'를 켜고 끄면 이미 생긴 내역 날짜도 다시 맞춘다 (직접 날짜를 고친 내역은 그대로)
   const updateRule = (id, data) =>
     run(async () => {
+      const before = rules.find((r) => r.id === id);
       upsertRule(await ruleApi.updateRule(id, data));
       const { type, amount, category, memo, user } = data;
       const changed = await txApi.updateUpcomingByRule(id, { type, amount, category, memo, user }, getTodayKey());
       changed.forEach(upsertRow);
+      if (before && data.shiftToWorkday !== undefined && Boolean(before.shiftToWorkday) !== data.shiftToWorkday) {
+        const after = { ...before, shiftToWorkday: data.shiftToWorkday };
+        const moves = rows
+          .filter((t) => t.recurringId === id && t.recurringMonth)
+          .filter((t) => t.date === ruleDateFor(before, t.recurringMonth))
+          .map((t) => ({ id: t.id, date: ruleDateFor(after, t.recurringMonth) }))
+          .filter((m) => m.date !== rows.find((t) => t.id === m.id).date);
+        const moved = await Promise.all(moves.map((m) => txApi.updateTransaction(m.id, { date: m.date })));
+        moved.forEach(upsertRow);
+      }
     });
 
   // 규칙 삭제: 아직 날짜가 안 된 내역은 함께 삭제, 지난 내역은 일반 내역으로 남김

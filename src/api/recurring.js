@@ -13,6 +13,7 @@ export const fromRuleRow = (row) => ({
   dayOfMonth: row.day_of_month,
   startMonth: row.start_month.slice(0, 7),
   isSubscription: Boolean(row.is_subscription),
+  shiftToWorkday: Boolean(row.shift_to_workday), // 주말·공휴일이면 전 근무일
   frequency: row.frequency ?? 'monthly', // 'monthly' | 'yearly'
   monthOfYear: row.month_of_year ?? null, // yearly일 때 1~12
   createdAt: new Date(row.created_at).getTime(),
@@ -28,6 +29,7 @@ const toRuleRow = (data) => {
   if (data.dayOfMonth !== undefined) row.day_of_month = data.dayOfMonth;
   if (data.startMonth !== undefined) row.start_month = `${data.startMonth}-01`;
   if (data.isSubscription !== undefined) row.is_subscription = data.isSubscription;
+  if (data.shiftToWorkday !== undefined) row.shift_to_workday = data.shiftToWorkday;
   if (data.frequency !== undefined) {
     row.frequency = data.frequency;
     row.month_of_year = data.frequency === 'yearly' ? data.monthOfYear : null;

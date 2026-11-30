@@ -1,4 +1,5 @@
 import { addMonth, getDaysInMonth, toDateKey, toMonthKey } from './calendar';
+import { previousWorkday } from './holidays';
 
 const MAX_MONTHS = 600; // 안전장치: 한 번에 계산하는 최대 개월 수
 
@@ -22,9 +23,11 @@ export const monthRange = (fromKey, toKey) => {
 };
 
 // 규칙이 monthKey 달에 나가는 날짜. 31일 규칙은 2월이면 28(29)일
+// shiftToWorkday면 주말·공휴일일 때 바로 전 근무일 (월급날처럼)
 export const ruleDateFor = (rule, monthKey) => {
   const { year, month } = parseMonthKey(monthKey);
-  return toDateKey(year, month, Math.min(rule.dayOfMonth, getDaysInMonth(year, month)));
+  const date = toDateKey(year, month, Math.min(rule.dayOfMonth, getDaysInMonth(year, month)));
+  return rule.shiftToWorkday ? previousWorkday(date) : date;
 };
 
 // 그 달에 결제가 있는지: 매월은 항상, 매년은 지정한 달만
@@ -39,9 +42,10 @@ export const monthlyEquivalent = (rule) => (isYearly(rule) ? Math.round(rule.amo
 // 1년 총액
 export const annualAmount = (rule) => (isYearly(rule) ? rule.amount : rule.amount * 12);
 
-// '매월 15일' / '매년 3월 1일'
+// '매월 15일' / '매년 3월 1일' (+ '휴일이면 앞당김')
 export const scheduleLabel = (rule) =>
-  isYearly(rule) ? `매년 ${rule.monthOfYear}월 ${rule.dayOfMonth}일` : `매월 ${rule.dayOfMonth}일`;
+  (isYearly(rule) ? `매년 ${rule.monthOfYear}월 ${rule.dayOfMonth}일` : `매월 ${rule.dayOfMonth}일`) +
+  (rule.shiftToWorkday ? '(휴일이면 앞당김)' : '');
 
 // 오늘 이후(오늘 포함) 첫 결제일 'YYYY-MM-DD'. 시작 월 이전은 건너뜀
 export const nextPaymentDate = (rule, todayKey) => {

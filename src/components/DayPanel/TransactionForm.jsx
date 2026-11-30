@@ -44,6 +44,7 @@ const toFormState = (initial, defaultUser, scheduleDefaults = {}, fixedType, def
     frequency: initial?.frequency ?? 'monthly',
     monthOfYear: String(initial?.monthOfYear ?? scheduleDefaults.monthOfYear ?? 1),
     isSubscription: initial?.isSubscription ?? scheduleDefaults.isSubscription ?? false,
+    shiftToWorkday: initial?.shiftToWorkday ?? false,
     repeat: 'none',
     payment: 'once',
     months: '3',
@@ -169,6 +170,7 @@ const TransactionForm = ({
           frequency: form.frequency,
           monthOfYear: form.frequency === 'yearly' ? Number(form.monthOfYear) : null,
           isSubscription: form.isSubscription,
+          shiftToWorkday: form.shiftToWorkday,
         }
       : {};
     const repeatData = isRepeating ? { repeat: form.repeat, isSubscription: form.isSubscription } : {};
@@ -319,6 +321,16 @@ const TransactionForm = ({
           {Number(form.dayOfMonth) > 28 && (
             <p className="tx-form__hint">{form.dayOfMonth}일이 없는 달에는 그 달 말일에 나갑니다.</p>
           )}
+          <label className="tx-form__check">
+            <input
+              type="checkbox"
+              checked={form.shiftToWorkday}
+              onChange={(e) => set({ shiftToWorkday: e.target.checked })}
+            />
+            <span>
+              주말·공휴일이면 앞당기기 <small>월급처럼 쉬는 날이면 바로 전 근무일로 기록</small>
+            </span>
+          </label>
           {!isTransfer && subscriptionCheck}
         </>
       )}
